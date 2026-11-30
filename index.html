@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avvento del Professor Logico — Il Villaggio Innevato (Classe 4ª F)</title>
+  <style>
+    /* Reset e variabili cromatiche auto-contenute per GitHub Pages e LIM */
+    :root {
+      --night-deep: #040b18;
+      --night-mid: #0c2244;
+      --night-soft: #173a69;
+      --snow-white: #f8fafc;
+      --snow-ice: #dbeafe;
+      --wax-red: #dc2626;
+      --wax-dark: #7f1d1d;
+      --gold: #fbbf24;
+      --gold-soft: #fde68a;
+      --emerald: #10b981;
+      --panel-bg: rgba(7, 19, 38, 0.88);
+      --panel-border: rgba(186, 230, 253, 0.24);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 40px rgba(2, 6, 23, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--night-soft) 0%, var(--night-mid) 48%, var(--night-deep) 100%);
+      color: var(--text-main);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Fiocchi di neve animati */
+    #snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      overflow: hidden;
+    }
+
+    body.snow-paused .snowflake {
+      animation-play-state: paused !important;
+    }
+
+    @keyframes fallSnow {
+      0% {
+        transform: translate3d(0, -8vh, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(18px, 50vh, 0) rotate(180deg);
+      }
+      100% {
+        transform: translate3d(-16px, 108vh, 0) rotate(360deg);
+      }
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -8vh;
+      color: #ffffff;
+      user-select: none;
+      animation: fallSnow linear infinite;
+      text-shadow: 0 0 8px rgba(186, 230, 253, 0.8);
+    }
+
+    /* Layout principale LIM / Touch */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px clamp(12px, 2.5vw, 28px) 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Header e controlli LIM */
+    .top-bar {
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 780px;
+    }
+
+    .brand-emblem {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #ef4444, #991b1b);
+      border: 2px solid var(--gold-soft);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(127, 29, 29, 0.55);
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+
+    .game-subtitle {
+      margin: 4px 0 0;
+      font-size: clamp(0.85rem, 1.25vw, 0.98rem);
+      color: var(--text-muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-lim {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+    }
+
+    .btn-lim:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-lim:active {
+      transform: translateY(1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      color: #ffffff;
+      border: 1px solid rgba(165, 180, 252, 0.45);
+    }
+
+    .btn-slate {
+      background: rgba(30, 41, 59, 0.92);
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #04130d;
+      font-weight: 800;
+    }
+
+    .btn-danger-soft {
+      background: rgba(153, 27, 27, 0.38);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+
+    /* Griglia principale: Mappa + Colonna laterale */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mappa del villaggio e buste sigillate in ceralacca */
+    .map-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .map-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--snow-ice);
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(186, 230, 253, 0.22);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-wax { background: #ef4444; }
+    .dot-done { background: #10b981; }
+    .dot-locked { background: #64748b; }
+
+    .map-stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10.5;
+      min-height: 410px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid rgba(186, 230, 253, 0.35);
+      background: #061326;
+      user-select: none;
+    }
+
+    .map-zoom-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.25s ease;
+    }
+
+    .village-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Sfondo immagine 'sfondo-villaggio.jpeg' con fallback visivo integrato */
+    .village-map-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 0%, #173a69 0%, #0c2244 55%, #040b18 100%);
+    }
+
+    .village-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+    }
+
+    .village-bg-img.is-missing {
+      display: none;
+    }
+
+    .village-fallback-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      z-index: 1;
+    }
+
+    .village-fallback-svg.is-visible {
+      display: block;
+    }
+
+    .village-landmark-markers {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .envelopes-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    @keyframes bobEnvelope {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+      50% { transform: translate(-50%, -50%) translateY(-5px); }
+    }
+
+    .wax-envelope-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      min-width: 68px;
+      min-height: 68px;
+      transition: transform 0.16s ease, filter 0.16s ease;
+      z-index: 15;
+    }
+
+    .wax-envelope-btn.is-next {
+      animation: bobEnvelope 2.4s ease-in-out infinite;
+      z-index: 22;
+    }
+
+    .wax-envelope-btn:hover,
+    .wax-envelope-btn:focus-visible {
+      transform: translate(-50%, -56%) scale(1.08);
+      z-index: 30;
+    }
+
+    .wax-envelope-btn.is-locked {
+      opacity: 0.72;
+      filter: grayscale(0.28);
+    }
+
+    .envelope-card {
+      position: relative;
+      width: 64px;
+      height: 44px;
+      border-radius: 8px;
+      background: linear-gradient(170deg, #fffbeb 0%, #fde68a 100%);
+      border: 2px solid #92400e;
+      box-shadow: 0 8px 16px rgba(2, 6, 23, 0.65);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
+      background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 21px;
+      transform: translate(-50%, -50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f87171, var(--wax-red) 60%, var(--wax-dark));
+      border: 2px solid #fecaca;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 7px rgba(127, 29, 29, 0.7);
+    }
+
+    .wax-envelope-btn.is-completed .wax-seal {
+      background: radial-gradient(circle at 30% 30%, #34d399, #059669 65%, #064e3b);
+      border-color: #a7f3d0;
+    }
+
+    .envelope-tag {
+      background: rgba(2, 6, 23, 0.92);
+      color: #fef3c7;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    /* Colonna laterale: Guida del Professore, Tappe e Collezione a Mistero */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .side-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .side-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .professor-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.92rem;
+      color: var(--snow-ice);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef4444, #fbbf24, #10b981);
+      transition: width 0.4s ease;
+    }
+
+    .stages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .stage-row-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .stage-row-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .stage-row-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .stage-row-btn.is-done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(6, 78, 59, 0.35);
+    }
+
+    .mystery-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mystery-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px dashed rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .mystery-slot.is-revealed {
+      border-style: solid;
+      border-color: rgba(251, 191, 36, 0.75);
+      background: rgba(120, 53, 15, 0.32);
+      color: #fef3c7;
+    }
+
+    .mystery-q {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #cbd5e1;
+      line-height: 1;
+    }
+
+    /* Modali */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: var(--radius-lg);
+      background: #09182e;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      padding-bottom: 12px;
+    }
+
+    .modal-top h2 {
+      margin: 2px 0 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      min-width: 46px;
+      min-height: 46px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .riddles-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .riddles-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .riddle-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .riddle-prompt {
+      margin: 8px 0 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .answer-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      background: #040d1b;
+      color: #ffffff;
+      font-size: 0.95rem;
+    }
+
+    .feedback-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: rgba(6, 95, 70, 0.55);
+      border: 1px solid #34d399;
+      color: #d1fae5;
+    }
+
+    .feedback-box.err {
+      display: block;
+      background: rgba(153, 27, 27, 0.55);
+      border: 1px solid #f87171;
+      color: #fee2e2;
+    }
+
+    .reward-banner {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(251, 191, 36, 0.18));
+      border: 1.5px solid #34d399;
+    }
+
+    .reward-banner.is-unlocked {
+      display: flex;
+    }
+
+    /* Scheda Stampabile Risposte (essenziale: riquadri con domanda + righe per scrivere) */
+    .print-sheet-card {
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 960px;
+    }
+
+    .print-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+    }
+
+    .print-header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 10px;
+    }
+
+    .print-header-meta h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: #0f172a;
+    }
+
+    .print-meta-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .print-meta-fields input {
+      border: none;
+      border-bottom: 1.5px solid #475569;
+      background: transparent;
+      color: #0f172a;
+      padding: 2px 6px;
+      min-width: 130px;
+      font-weight: 600;
+    }
+
+    .print-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .print-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .print-box {
+      border: 1.5px solid #64748b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      break-inside: avoid;
+    }
+
+    .print-box-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #1e293b;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 4px;
+    }
+
+    .print-q-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #0f172a;
+    }
+
+    .writing-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 2px;
+    }
+
+    .write-line {
+      height: 18px;
+      border-bottom: 1.5px dashed #94a3b8;
+      width: 100%;
+    }
+
+    /* Toast notifica non bloccante */
+    .toast-msg {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #0f172a;
+      color: #fef3c7;
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .toast-msg.is-visible {
+      display: block;
+    }
+
+    /* Regole di stampa (@media print) */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #snow-container,
+      .app-shell,
+      #riddle-modal,
+      #teacher-modal,
+      .toast-msg,
+      .print-toolbar,
+      .close-btn {
+        display: none !important;
+      }
+      #print-modal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .print-sheet-card {
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .print-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+      .print-box {
+        border: 1.2px solid #334155 !important;
+        padding: 8px 10px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fiocchi di neve animati -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Notifica non bloccante -->
+  <div id="toast-banner" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <!-- Contenuto principale -->
+  <div class="app-shell">
+    <header class="panel top-bar">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">✉️</div>
+        <div>
+          <h1 class="game-title">Avvento del Professor Logico — Il Villaggio Innevato (Classe 4ª F)</h1>
+          <p class="game-subtitle">Dal 1° al 23 dicembre • Clicca sulle buste sigillate sul villaggio per scoprire ogni tappa.</p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button id="btn-open-print" type="button" class="btn-lim btn-gold">
+          <span>🖨️</span>
+          <span>Scheda Stampabile Risposte</span>
+        </button>
+        <button id="btn-open-teacher" type="button" class="btn-lim btn-indigo">
+          <span>🎓</span>
+          <span>Modalità Insegnante / Soluzioni</span>
+        </button>
+        <button id="btn-toggle-snow" type="button" class="btn-lim btn-slate">
+          <span>❄️</span>
+          <span id="snow-btn-text">Pausa Neve</span>
+        </button>
+        <button id="btn-zoom-map" type="button" class="btn-lim btn-slate">
+          <span>🔍</span>
+          <span id="zoom-btn-text">Zoom Mappa</span>
+        </button>
+        <button id="btn-reset-progress" type="button" class="btn-lim btn-danger-soft">
+          <span>↺</span>
+          <span>Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <!-- Mappa illustrata del villaggio innevato con le 15 buste sigillate -->
+      <section class="panel map-panel" aria-label="Mappa del Villaggio Innevato">
+        <div class="map-header">
+          <h2>🗺️ Il Villaggio Innevato</h2>
+          <div class="legend-pills">
+            <span class="legend-pill"><span class="dot dot-wax"></span> Busta da aprire</span>
+            <span class="legend-pill"><span class="dot dot-done"></span> Tappa completata</span>
+            <span class="legend-pill"><span class="dot dot-locked"></span> In attesa</span>
+          </div>
+        </div>
+
+        <div id="map-stage-wrap" class="map-stage-wrap">
+          <div id="map-zoom-layer" class="map-zoom-layer">
+            <div class="village-map-canvas">
+              <!-- Immagine di sfondo caricata nel repository: 'sfondo-villaggio.jpeg' -->
+              <img
+                id="village-bg-image"
+                src="sfondo-villaggio.jpeg"
+                alt="Villaggio innevato con Professor's Laboratory, School, Cinema, Bookshop, Bakery, Train Station, Observatory e Toy Shop"
+                class="village-bg-img"
+              />
+
+              <!-- Fallback visivo automatico qualora 'sfondo-villaggio.jpeg' non sia ancora presente accanto a index.html -->
+              <svg id="village-fallback-svg" class="village-fallback-svg" viewBox="0 0 1200 788" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scenario di riserva del villaggio innevato">
+                <defs>
+                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#030a17" />
+                    <stop offset="55%" stop-color="#0d254a" />
+                    <stop offset="100%" stop-color="#1b4475" />
+                  </linearGradient>
+                  <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e0f2fe" />
+                    <stop offset="55%" stop-color="#f8fafc" />
+                    <stop offset="100%" stop-color="#cbd5e1" />
+                  </linearGradient>
+                  <linearGradient id="peakGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#334155" />
+                    <stop offset="100%" stop-color="#0f172a" />
+                  </linearGradient>
+                </defs>
+                <rect width="1200" height="788" fill="url(#skyGrad)" />
+                <polygon points="0,310 210,120 420,310" fill="url(#peakGrad)" />
+                <polygon points="340,320 600,95 860,320" fill="url(#peakGrad)" />
+                <polygon points="760,320 1010,115 1200,320" fill="url(#peakGrad)" />
+                <path d="M 0 280 Q 400 245 800 275 T 1200 265 L 1200 788 L 0 788 Z" fill="url(#snowGrad)" />
+                <text x="600" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#fde68a">
+                  Inserisci «sfondo-villaggio.jpeg» nella stessa cartella di index.html per mostrare l'immagine completa
+                </text>
+              </svg>
+
+              <!-- Indicatori leggeri sui punti di riferimento (senza linee rigide tra buste) -->
+              <svg id="village-landmark-markers" class="village-landmark-markers" viewBox="0 0 1200 788" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g id="svg-place-labels"></g>
+              </svg>
+
+              <!-- Le 15 buste sigillate in ceralacca posizionate sopra i rispettivi luoghi -->
+              <div id="envelopes-layer" class="envelopes-layer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Colonna laterale: Guida, Progresso, Tappe e Bacheca a Mistero -->
+      <aside class="sidebar-stack">
+        <section class="panel side-card">
+          <h3>
+            <span>🧐 Professor Logico</span>
+            <span id="hud-counter">0 / 15</span>
+          </h3>
+          <div class="progress-track" aria-hidden="true">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+          <div id="professor-note" class="professor-box">
+            Benvenuti nella <strong>Classe 4ª F</strong>! Selezionate una busta in ceralacca sulla mappa per scoprire la sfida del giorno.
+          </div>
+        </section>
+
+        <section class="panel side-card">
+          <h3><span>📅 Tappe (1–23 Dicembre)</span></h3>
+          <div id="stages-nav-list" class="stages-list"></div>
+        </section>
+
+        <section class="panel side-card">
+          <h3>
+            <span>🎁 Scoperte del Villaggio</span>
+            <span id="discovered-count">0 / 15</span>
+          </h3>
+          <div id="mystery-collection-grid" class="mystery-grid"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODALE BUSTA GIORNALIERA (2 indovinelli + sblocco oggetto alla conquista) -->
+  <div id="riddle-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="riddle-modal-title">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <div id="riddle-modal-meta" style="font-size:0.82rem;font-weight:800;color:#fbbf24;text-transform:uppercase;"></div>
+          <h2 id="riddle-modal-title"></h2>
+        </div>
+        <button id="btn-close-riddle-modal" type="button" class="close-btn" aria-label="Chiudi busta">✕</button>
+      </div>
+
+      <div id="reward-unlock-banner" class="reward-banner">
+        <div id="reward-banner-icon" style="font-size:2rem;">🎁</div>
+        <div>
+          <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#a7f3d0;">Oggetto sbloccato per la 4ª F!</div>
+          <div id="reward-banner-name" style="font-size:1.1rem;font-weight:800;color:#ffffff;"></div>
+        </div>
+      </div>
+
+      <div class="riddles-two-col">
+        <!-- Domanda 1 -->
+        <div class="riddle-box">
+          <div>
+            <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#7dd3fc;">Domanda 1</span>
+            <p id="riddle-1-prompt" class="riddle-prompt"></p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input id="riddle-1-input" type="text" class="answer-input" placeholder="Scrivi qui la risposta..." />
+            <button id="btn-check-1" type="button" class="btn-lim btn-gold">Verifica Risposta 1</button>
+            <div id="riddle-1-feedback" class="feedback-box"></div>
+          </div>
+        </div>
+
+        <!-- Domanda 2 -->
+        <div class="riddle-box">
+          <div>
+            <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#fda4af;">Domanda 2</span>
+            <p id="riddle-2-prompt" class="riddle-prompt"></p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input id="riddle-2-input" type="text" class="answer-input" placeholder="Scrivi qui la risposta..." />
+            <button id="btn-check-2" type="button" class="btn-lim btn-gold">Verifica Risposta 2</button>
+            <div id="riddle-2-feedback" class="feedback-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:6px;">
+        <div style="display:flex;gap:8px;">
+          <button id="btn-prev-stage" type="button" class="btn-lim btn-slate">← Tappa Precedente</button>
+          <button id="btn-next-stage" type="button" class="btn-lim btn-slate">Tappa Successiva →</button>
+        </div>
+        <button id="btn-done-stage" type="button" class="btn-lim btn-emerald">Chiudi Busta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE MODALITÀ INSEGNANTE / SOLUZIONI -->
+  <div id="teacher-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+    <div class="modal-card" style="background:#111836;border-color:rgba(165,180,252,0.5);">
+      <div class="modal-top">
+        <div>
+          <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#fbbf24;">Controllo Docente &amp; Soluzioni</span>
+          <h2 id="teacher-modal-title">Modalità Insegnante / Soluzioni (4ª F)</h2>
+        </div>
+        <button id="btn-close-teacher-modal" type="button" class="close-btn" aria-label="Chiudi modalità insegnante">✕</button>
+      </div>
+
+      <!-- Avviso stato immagine 'sfondo-villaggio.jpeg' -->
+      <div id="teacher-image-notice" style="padding:10px 14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(251,191,36,0.45);font-size:0.86rem;color:#fef3c7;"></div>
+
+      <!-- Controlli assegnazione casuale / coordinate luoghi -->
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <button id="teacher-unlock-all" type="button" class="btn-lim btn-gold">🔓 Sblocca Tutte le 15 Buste</button>
+        <button id="teacher-complete-all" type="button" class="btn-lim btn-emerald">✓ Completa Tutte le Tappe</button>
+        <button id="teacher-randomize-places" type="button" class="btn-lim btn-indigo">🎲 Riassegna Tappe 2–14 (1 e 15 su Lab)</button>
+        <button id="teacher-reset-coords" type="button" class="btn-lim btn-slate">📍 Ripristina Coordinate Luoghi</button>
+      </div>
+
+      <!-- Regolazione fine coordinate (%) degli 8 luoghi sull'immagine -->
+      <div id="teacher-coords-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;background:rgba(15,23,42,0.65);padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,0.25);"></div>
+
+      <div id="teacher-solutions-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- MODALE SCHEDA STAMPABILE RISPOSTE (riquadri con domanda e righe per scrivere) -->
+  <div id="print-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="print-sheet-heading">
+    <div class="modal-card print-sheet-card">
+      <div class="print-toolbar">
+        <span style="font-weight:800;font-size:0.95rem;">🖨️ Scheda Stampabile Risposte (pronta per la stampa prima del gioco)</span>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-print-now" type="button" class="btn-lim btn-gold">Stampa Ora</button>
+          <button id="btn-close-print-modal" type="button" class="close-btn" aria-label="Chiudi scheda stampabile">✕</button>
+        </div>
+      </div>
+
+      <div class="print-header-meta">
+        <h2 id="print-sheet-heading">Scheda Risposte — Classe 4ª F</h2>
+        <div class="print-meta-fields">
+          <label>Nome / Gruppo: <input type="text" placeholder="............................" /></label>
+          <label>Classe: <input type="text" value="4ª F" style="min-width:65px;" /></label>
+        </div>
+      </div>
+
+      <div id="print-boxes-grid" class="print-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'avvento_prof_logico_4f_state_v3';
+
+      // Gli 8 luoghi della mappa corrispondenti ai punti dell'immagine 'sfondo-villaggio.jpeg'
+      const DEFAULT_LANDMARKS = {
+        "Professor's Laboratory": { x: 20.5, y: 52.0 },
+        'School': { x: 38.0, y: 39.5 },
+        'Cinema': { x: 52.5, y: 57.5 },
+        'Bookshop': { x: 65.5, y: 58.0 },
+        'Bakery': { x: 77.5, y: 55.5 },
+        'Train Station': { x: 90.0, y: 46.5 },
+        'Observatory': { x: 84.0, y: 25.0 },
+        'Toy Shop': { x: 89.5, y: 76.0 },
+      };
+
+      const NON_LAB_LANDMARKS = [
+        'School',
+        'Cinema',
+        'Bookshop',
+        'Bakery',
+        'Train Station',
+        'Observatory',
+        'Toy Shop',
+      ];
+
+      // 15 tappe dal 1° al 23 dicembre (pausa ponte 7-8 dicembre) con esattamente 2 domande ciascuna
+      // Tappa 1 (inizio) e Tappa 15 (fine) sono sul Professor's Laboratory; le tappe 2-14 sono sugli altri luoghi
+      const STAGES = [
+        {
+          id: 1,
+          week: 'SETTIMANA 1 (1 – 4 dicembre)',
+          dateLabel: 'Martedì 1 dicembre',
+          shortTag: '1 Dic',
+          place: "Professor's Laboratory",
+          reward: 'La Lente Termica',
+          questions: [
+            {
+              label: 'D1 (Sintagmi)',
+              prompt: 'Dividi questa frase in sintagmi usando le barre (/): «Il vecchio scienziato accende una lampada azzurra sul tavolo.»',
+              accepted: ['il vecchio scienziato / accende / una lampada azzurra / sul tavolo'],
+              solution: 'Il vecchio scienziato / accende / una lampada azzurra / sul tavolo.',
+            },
+            {
+              label: 'D2 (Ordine dei sintagmi)',
+              prompt: 'Rimetti in ordine questi sintagmi per formare una frase corretta: [con un binocolo] • [la bambina] • [osserva] • [il tetto innevato].',
+              accepted: ['la bambina osserva il tetto innevato con un binocolo'],
+              solution: 'La bambina osserva il tetto innevato con un binocolo.',
+            },
+          ],
+        },
+        {
+          id: 2,
+          week: 'SETTIMANA 1 (1 – 4 dicembre)',
+          dateLabel: 'Mercoledì 2 dicembre',
+          shortTag: '2 Dic',
+          place: 'School',
+          reward: 'La Lavagna Magica',
+          questions: [
+            {
+              label: 'D1 (Riconoscere i verbi nel periodo)',
+              prompt: 'Leggi il periodo e indica tutti i verbi: «I ragazzi entrano in aula, aprono i quaderni e ascoltano il racconto.»',
+              accepted: ['entrano, aprono, ascoltano', 'entrano aprono ascoltano', '3 verbi: entrano, aprono, ascoltano'],
+              solution: 'entrano, aprono, ascoltano (3 verbi).',
+            },
+            {
+              label: 'D2 (Non confondere nomi e verbi)',
+              prompt: 'In questa frase qual è l\'unico verbo? «Sulla cattedra brillano una matita rossa e un quaderno nuovo.»',
+              accepted: ['brillano'],
+              solution: 'brillano (mentre matita, quaderno, cattedra sono nomi).',
+            },
+          ],
+        },
+        {
+          id: 3,
+          week: 'SETTIMANA 1 (1 – 4 dicembre)',
+          dateLabel: 'Giovedì 3 dicembre',
+          shortTag: '3 Dic',
+          place: 'School',
+          reward: 'La Bussola di Ghiaccio',
+          questions: [
+            {
+              label: 'D1 (Frase minima)',
+              prompt: 'Riduci questa frase alla sua frase minima: «Nel parco innevato i cani corrono veloci tra gli alberi.»',
+              accepted: ['i cani corrono'],
+              solution: 'I cani corrono.',
+            },
+            {
+              label: 'D2 (Espandere o individuare il nucleo)',
+              prompt: 'Nella frase «Il vento soffia forte tra i rami», qual è il sintagma che indica l\'azione?',
+              accepted: ['soffia forte', 'soffia'],
+              solution: 'soffia forte (il verbo è soffia).',
+            },
+          ],
+        },
+        {
+          id: 4,
+          week: 'SETTIMANA 1 (1 – 4 dicembre)',
+          dateLabel: 'Venerdì 4 dicembre',
+          shortTag: '4 Dic',
+          place: 'Cinema',
+          reward: "La Bobina d'Argento",
+          questions: [
+            {
+              label: 'D1 (Verbi in un piccolo periodo)',
+              prompt: 'Quanti verbi ci sono in questo periodo? «Si spengono le luci, inizia il film e tutti ridono.»',
+              accepted: ['3', '3 verbi', 'tre', 'tre verbi', 'spengono, inizia, ridono', '3 verbi (spengono, inizia, ridono)'],
+              solution: '3 verbi (spengono, inizia, ridono).',
+            },
+            {
+              label: 'D2 (Scelta dei 3 verbi per rendere la frase di senso compiuto)',
+              prompt: 'Scegli la terna di verbi che completa correttamente la frase dando senso compiuto: «Gli spettatori ________, ________ e ________ durante la proiezione.» — A) entrano – siedono – applaudono | B) corrono – dormono – volano | C) cadono – piangono – spariscono',
+              accepted: ['a', 'entrano - siedono - applaudono', 'entrano, siedono, applaudono', 'guardano'],
+              solution: 'A (entrano – siedono – applaudono).',
+            },
+          ],
+        },
+        {
+          id: 5,
+          week: 'SETTIMANA 2 (9 – 11 dicembre) — Pausa ponte 7–8 dicembre',
+          dateLabel: 'Mercoledì 9 dicembre',
+          shortTag: '9 Dic',
+          place: 'Bookshop',
+          reward: 'Il Libro Sbloccato',
+          questions: [
+            {
+              label: 'D1 (Radice e desinenza)',
+              prompt: 'Partendo dall\'infinito camminare, separa radice e desinenza nella forma camminiamo.',
+              accepted: ['cammin- + -iamo', 'cammin- e -iamo', 'cammin -iamo', 'cammin - iamo'],
+              solution: 'cammin- (radice) + -iamo (desinenza).',
+            },
+            {
+              label: 'D2 (Stessa radice)',
+              prompt: 'Trova una parola o voce verbale che abbia la stessa radice di leggere (legg-).',
+              accepted: ['leggo', 'leggono', 'lettura', 'leggiamo', 'leggi', 'leggerai', 'leggeva'],
+              solution: 'Es. leggo, leggono, lettura (stessa radice legg-).',
+            },
+          ],
+        },
+        {
+          id: 6,
+          week: 'SETTIMANA 2 (9 – 11 dicembre) — Pausa ponte 7–8 dicembre',
+          dateLabel: 'Giovedì 10 dicembre',
+          shortTag: '10 Dic',
+          place: 'Bakery',
+          reward: 'La Formella Dorata',
+          questions: [
+            {
+              label: 'D1 (Coniugazioni all\'indicativo presente)',
+              prompt: 'Indica l\'infinito e la coniugazione (-ARE, -ERE, -IRE) di questi tre verbi all\'indicativo presente: «impasto», «cuoci», «partono».',
+              accepted: ['impastare 1, cuocere 2, partire 3', 'impastare (-are), cuocere (-ere), partire (-ire)', 'impastare, cuocere, partire'],
+              solution: 'impasto → impastare (1ª coniugazione, -ARE); cuoci → cuocere (2ª coniugazione, -ERE); partono → partire (3ª coniugazione, -IRE).',
+            },
+            {
+              label: 'D2 (Risalire all\'infinito dal presente)',
+              prompt: 'A quale coniugazione appartiene il verbo «scrivono»?',
+              accepted: ['seconda', '2', '2a', '2ª', 'seconda coniugazione', '-ere', '2 coniugazione (-ere)'],
+              solution: '2ª coniugazione (-ERE), perché l\'infinito è scrivere.',
+            },
+          ],
+        },
+        {
+          id: 7,
+          week: 'SETTIMANA 2 (9 – 11 dicembre) — Pausa ponte 7–8 dicembre',
+          dateLabel: 'Venerdì 11 dicembre',
+          shortTag: '11 Dic',
+          place: 'Train Station',
+          reward: 'Il Biglietto del Nord',
+          questions: [
+            {
+              label: 'D1 (Sequenze narrative)',
+              prompt: 'Che tipo di sequenza è questa? «Il treno fischiava piano mentre i fiocchi scendevano sui binari lucidi e sui tetti bianchi.»',
+              accepted: ['descrittiva', 'sequenza descrittiva'],
+              solution: 'Sequenza descrittiva (descrive l\'ambiente/scena).',
+            },
+            {
+              label: 'D2 (Sequenza narrativa vs dialogica)',
+              prompt: 'Che tipo di sequenza è questa? «"Sei pronto per il viaggio?" chiese Leo. "Ho già lo zaino in spalla!" rispose Marta.»',
+              accepted: ['dialogica', 'sequenza dialogica'],
+              solution: 'Sequenza dialogica (riporta il dialogo tra i personaggi).',
+            },
+          ],
+        },
+        {
+          id: 8,
+          week: 'SETTIMANA 3 (14 – 18 dicembre)',
+          dateLabel: 'Lunedì 14 dicembre',
+          shortTag: '14 Dic',
+          place: 'Observatory',
+          reward: 'Il Cannocchiale Stellato',
+          questions: [
+            {
+              label: 'D1 (Indicativo: tempo dell\'azione)',
+              prompt: 'In «Oggi l\'astronomo osserva le stelle», l\'azione avviene nel presente, nel passato o nel futuro?',
+              accepted: ['presente', 'nel presente'],
+              solution: 'Nel presente (modo Indicativo).',
+            },
+            {
+              label: 'D2 (Spostare l\'azione nel tempo)',
+              prompt: 'Trasforma la frase «Il telescopio brilla nella notte» in modo che indichi un\'azione che accadrà domani.',
+              accepted: ['il telescopio brillera nella notte', 'domani il telescopio brillera nella notte', 'brillera', 'domani il telescopio brillera'],
+              solution: 'Es. Il telescopio brillerà nella notte / Domani il telescopio brillerà....',
+            },
+          ],
+        },
+        {
+          id: 9,
+          week: 'SETTIMANA 3 (14 – 18 dicembre)',
+          dateLabel: 'Martedì 15 dicembre',
+          shortTag: '15 Dic',
+          place: 'Toy Shop',
+          reward: 'Il Soldatino di Latta',
+          questions: [
+            {
+              label: 'D1 (Riconoscere l\'azione passata)',
+              prompt: 'Quale verbo indica un\'azione già avvenuta? «Ieri il giocattolaio ________ una casetta di legno.» (A: costruisce / B: ha costruito / C: costruirà)',
+              accepted: ['ha costruito', 'b', 'b: ha costruito'],
+              solution: 'ha costruito (B).',
+            },
+            {
+              label: 'D2 (Analisi rapida del verbo)',
+              prompt: 'Nel verbo giocavamo, qual è la radice e qual è la coniugazione all\'infinito (giocare)?',
+              accepted: ['gioc-, 1 coniugazione (-are)', 'gioc- e 1 coniugazione', 'gioc-', '1 coniugazione', 'prima coniugazione'],
+              solution: 'Radice gioc-, 1ª coniugazione (-ARE).',
+            },
+          ],
+        },
+        {
+          id: 10,
+          week: 'SETTIMANA 3 (14 – 18 dicembre)',
+          dateLabel: 'Mercoledì 16 dicembre',
+          shortTag: '16 Dic',
+          place: 'Train Station',
+          reward: 'Il Timbro Postale',
+          questions: [
+            {
+              label: 'D1 (Riconoscere il futuro)',
+              prompt: 'Quale forma verbale esprime un\'azione futura? «Le lettere _________ presto ai bambini del villaggio.» (A: arriveranno / B: arrivano / C: arrivavano)',
+              accepted: ['arriveranno', 'a', 'a: arriveranno'],
+              solution: 'arriveranno (A).',
+            },
+            {
+              label: 'D2 (Verbi nel periodo)',
+              prompt: 'Quanti verbi ci sono in questo periodo? «Il postino consegna il pacco, saluta tutti e riparte.»',
+              accepted: ['3', '3 verbi', 'tre', 'tre verbi', 'consegna, saluta, riparte'],
+              solution: '3 verbi (consegna, saluta, riparte).',
+            },
+          ],
+        },
+        {
+          id: 11,
+          week: 'SETTIMANA 3 (14 – 18 dicembre)',
+          dateLabel: 'Giovedì 17 dicembre',
+          shortTag: '17 Dic',
+          place: 'Observatory',
+          reward: "L'Ingranaggio del Tempo",
+          questions: [
+            {
+              label: 'D1 (Prima / Adesso / Dopo)',
+              prompt: 'Metti in ordine queste tre azioni dal momento più lontano a quello che accadrà dopo: «suonerà la campana», «suonava la campana», «suona la campana».',
+              accepted: ['suonava la campana, suona la campana, suonera la campana', 'suonava la campana -> suona la campana -> suonera la campana'],
+              solution: 'suonava la campana → suona la campana → suonerà la campana.',
+            },
+            {
+              label: 'D2 (Sintagmi e verbi)',
+              prompt: 'Dividi in sintagmi e indica i verbi: «L\'orologio batte le ore e illumina la piazza.»',
+              accepted: ["l'orologio / batte / le ore / e / illumina / la piazza", 'batte, illumina', 'batte e illumina'],
+              solution: "L'orologio / batte / le ore / e / illumina / la piazza (verbi: batte, illumina).",
+            },
+          ],
+        },
+        {
+          id: 12,
+          week: 'SETTIMANA 3 (14 – 18 dicembre)',
+          dateLabel: 'Venerdì 18 dicembre',
+          shortTag: '18 Dic',
+          place: 'Cinema',
+          reward: "L'Albero delle Parole",
+          questions: [
+            {
+              label: 'D1 (Riconoscere i verbi e il senso del periodo)',
+              prompt: 'Quanti verbi ci sono in questo periodo? «La neve cade lenta, i lampioni brillano e i bambini cantano nella piazza.»',
+              accepted: ['3', '3 verbi', 'tre', 'tre verbi', 'cade, brillano, cantano'],
+              solution: '3 verbi (cade, brillano, cantano).',
+            },
+            {
+              label: 'D2 (Sequenze)',
+              prompt: 'In un racconto d\'avventura, a cosa serve una sequenza narrativa?',
+              accepted: ['a far avanzare la storia', 'far avanzare la storia', 'a raccontare le azioni', 'raccontare le azioni'],
+              solution: 'A far avanzare la storia raccontando le azioni/eventi che accadono.',
+            },
+          ],
+        },
+        {
+          id: 13,
+          week: 'SETTIMANA 4 (21 – 23 dicembre)',
+          dateLabel: 'Lunedì 21 dicembre',
+          shortTag: '21 Dic',
+          place: 'Bakery',
+          reward: 'La Stella di Pan di Zenzero',
+          questions: [
+            {
+              label: 'D1 (Coniugazioni)',
+              prompt: 'Indica l\'infinito e la coniugazione dei verbi profuma e dormono.',
+              accepted: ['profumare 1, dormire 3', 'profumare (1), dormire (3)', 'profumare, dormire'],
+              solution: 'profuma → profumare (1ª coniugazione); dormono → dormire (3ª coniugazione).',
+            },
+            {
+              label: 'D2 (Frase minima)',
+              prompt: 'Qual è la frase minima di: «Nella calda pasticceria i biscotti profumano di cannella.»?',
+              accepted: ['i biscotti profumano'],
+              solution: 'I biscotti profumano.',
+            },
+          ],
+        },
+        {
+          id: 14,
+          week: 'SETTIMANA 4 (21 – 23 dicembre)',
+          dateLabel: 'Martedì 22 dicembre',
+          shortTag: '22 Dic',
+          place: 'Bookshop',
+          reward: "Il Segnalibro d'Oro",
+          questions: [
+            {
+              label: 'D1 (Radice e desinenza)',
+              prompt: 'Separa radice e desinenza in apriamo (infinito aprire, 3ª coniugazione).',
+              accepted: ['apr- + -iamo', 'apr- e -iamo', 'apr -iamo', 'apr - iamo'],
+              solution: 'apr- (radice) + -iamo (desinenza).',
+            },
+            {
+              label: 'D2 (Verbi in un breve periodo)',
+              prompt: 'Individua i verbi in: «I bambini scelgono una storia, si siedono sul tappeto e leggono insieme.»',
+              accepted: ['scelgono, siedono, leggono', 'scelgono siedono leggono', '3 verbi: scelgono, siedono, leggono'],
+              solution: 'scelgono, siedono, leggono (3 verbi).',
+            },
+          ],
+        },
+        {
+          id: 15,
+          week: 'SETTIMANA 4 (21 – 23 dicembre)',
+          dateLabel: 'Mercoledì 23 dicembre',
+          shortTag: '23 Dic',
+          place: "Professor's Laboratory",
+          reward: 'Il Sigillo delle Feste',
+          questions: [
+            {
+              label: 'D1 (Sintagmi e racconto)',
+              prompt: 'Riordina i sintagmi per formare la frase finale del Professore: [buone vacanze] • [il Professor Logico] • [augura] • [a tutta la classe 4ª F].',
+              accepted: ['il professor logico augura buone vacanze a tutta la classe 4a f', 'il professor logico augura buone vacanze a tutta la classe 4ª f'],
+              solution: 'Il Professor Logico augura buone vacanze a tutta la classe 4ª F.',
+            },
+            {
+              label: 'D2 (Bilancio rapido)',
+              prompt: 'Quale verbo trovi in questa frase d\'avventura? «Il laboratorio splende di mille luci dorate.»',
+              accepted: ['splende'],
+              solution: 'splende.',
+            },
+          ],
+        },
+      ];
+
+      function cloneDefaultLandmarks() {
+        const copy = {};
+        Object.keys(DEFAULT_LANDMARKS).forEach((k) => {
+          copy[k] = { ...DEFAULT_LANDMARKS[k] };
+        });
+        return copy;
+      }
+
+      function getDefaultStagePlaces() {
+        const map = {};
+        STAGES.forEach((s) => {
+          map[s.id] = s.place;
+        });
+        return map;
+      }
+
+      function defaultState() {
+        return {
+          unlocked: [1],
+          completed: [],
+          answers: {},
+          solved: {},
+          activeStageId: 1,
+          zoomed: false,
+          snowPaused: false,
+          bgImageMissing: false,
+          landmarks: cloneDefaultLandmarks(),
+          stagePlaces: getDefaultStagePlaces(),
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const mergedLandmarks = cloneDefaultLandmarks();
+          if (parsed.landmarks && typeof parsed.landmarks === 'object') {
+            Object.keys(mergedLandmarks).forEach((k) => {
+              if (parsed.landmarks[k]) {
+                mergedLandmarks[k] = {
+                  x: Number(parsed.landmarks[k].x) || mergedLandmarks[k].x,
+                  y: Number(parsed.landmarks[k].y) || mergedLandmarks[k].y,
+                };
+              }
+            });
+          }
+          const mergedPlaces = { ...getDefaultStagePlaces(), ...(parsed.stagePlaces || {}) };
+          mergedPlaces[1] = "Professor's Laboratory";
+          mergedPlaces[15] = "Professor's Laboratory";
+
+          return {
+            ...defaultState(),
+            ...parsed,
+            unlocked: Array.isArray(parsed.unlocked) && parsed.unlocked.length ? parsed.unlocked : [1],
+            completed: Array.isArray(parsed.completed) ? parsed.completed : [],
+            answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
+            solved: parsed.solved && typeof parsed.solved === 'object' ? parsed.solved : {},
+            landmarks: mergedLandmarks,
+            stagePlaces: mergedPlaces,
+          };
+        } catch (_err) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Ignora errori di quota storage
+        }
+      }
+
+      function getStagePlace(stage) {
+        if (stage.id === 1 || stage.id === 15) return "Professor's Laboratory";
+        return state.stagePlaces[stage.id] || stage.place;
+      }
+
+      function randomizeMiddleStages() {
+        for (let id = 2; id <= 14; id++) {
+          const randomIdx = Math.floor(Math.random() * NON_LAB_LANDMARKS.length);
+          state.stagePlaces[id] = NON_LAB_LANDMARKS[randomIdx];
+        }
+        state.stagePlaces[1] = "Professor's Laboratory";
+        state.stagePlaces[15] = "Professor's Laboratory";
+      }
+
+      function computeEnvelopeOffsets() {
+        const groups = {};
+        STAGES.forEach((st) => {
+          const place = getStagePlace(st);
+          if (!groups[place]) groups[place] = [];
+          groups[place].push(st.id);
+        });
+
+        const offsetsByStageId = {};
+        Object.keys(groups).forEach((place) => {
+          const ids = groups[place];
+          const count = ids.length;
+          ids.forEach((stageId, idx) => {
+            if (count === 1) {
+              offsetsByStageId[stageId] = { dx: 0, dy: 0 };
+            } else {
+              const angle = (2 * Math.PI * idx) / count - Math.PI / 2;
+              const radiusX = count <= 2 ? 4.4 : 5.4;
+              const radiusY = count <= 2 ? 4.2 : 5.2;
+              offsetsByStageId[stageId] = {
+                dx: Math.cos(angle) * radiusX,
+                dy: Math.sin(angle) * radiusY,
+              };
+            }
+          });
+        });
+        return offsetsByStageId;
+      }
+
+      function renderMapPlacesAndEnvelopes() {
+        const labelsG = document.getElementById('svg-place-labels');
+        const envLayer = document.getElementById('envelopes-layer');
+        labelsG.innerHTML = '';
+        envLayer.innerHTML = '';
+
+        Object.keys(state.landmarks).forEach((name) => {
+          const pt = state.landmarks[name];
+          const cx = (pt.x / 100) * 1200;
+          const cy = (pt.y / 100) * 788;
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', String(cx));
+          circle.setAttribute('cy', String(cy));
+          circle.setAttribute('r', '5');
+          circle.setAttribute('fill', '#fde68a');
+          circle.setAttribute('stroke', '#0f172a');
+          circle.setAttribute('stroke-width', '1.8');
+          circle.setAttribute('opacity', '0.82');
+          labelsG.appendChild(circle);
+        });
+
+        const nextStage = STAGES.find((s) => !state.completed.includes(s.id));
+        const offsets = computeEnvelopeOffsets();
+
+        STAGES.forEach((st) => {
+          const done = state.completed.includes(st.id);
+          const accessible = isStageAccessible(st.id);
+          const isNext = !done && nextStage && nextStage.id === st.id;
+          const placeName = getStagePlace(st);
+          const baseCoord = state.landmarks[placeName] || DEFAULT_LANDMARKS["Professor's Laboratory"];
+          const off = offsets[st.id] || { dx: 0, dy: 0 };
+          const xPct = Math.min(93, Math.max(7, baseCoord.x + off.dx));
+          const yPct = Math.min(89, Math.max(10, baseCoord.y + off.dy));
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `wax-envelope-btn ${done ? 'is-completed' : ''} ${!accessible ? 'is-locked' : ''} ${isNext ? 'is-next' : ''}`;
+          btn.style.left = `${xPct}%`;
+          btn.style.top = `${yPct}%`;
+          btn.setAttribute('aria-label', `Busta ${st.id} — ${st.dateLabel} — ${placeName}`);
+
+          const card = document.createElement('div');
+          card.className = 'envelope-card';
+
+          const flap = document.createElement('div');
+          flap.className = 'envelope-flap';
+          card.appendChild(flap);
+
+          const seal = document.createElement('div');
+          seal.className = 'wax-seal';
+          seal.textContent = done ? '✓' : String(st.id);
+          card.appendChild(seal);
+
+          const tag = document.createElement('span');
+          tag.className = 'envelope-tag';
+          tag.textContent = `#${st.id} • ${st.shortTag}`;
+
+          btn.appendChild(card);
+          btn.appendChild(tag);
+
+          btn.addEventListener('click', () => {
+            if (!accessible) {
+              showToast(`Busta ${st.id} (${st.dateLabel}) non ancora aperta.`);
+              return;
+            }
+            openStageModal(st.id);
+          });
+
+          envLayer.appendChild(btn);
+        });
+      }
+
+      function renderSidebarAndMysteryCollection() {
+        const doneCount = state.completed.length;
+        const pct = Math.round((doneCount / STAGES.length) * 100);
+
+        document.getElementById('hud-counter').textContent = `${doneCount} / ${STAGES.length}`;
+        document.getElementById('hud-progress-fill').style.width = `${pct}%`;
+        document.getElementById('discovered-count').textContent = `${doneCount} / ${STAGES.length}`;
+
+        const nextStage = STAGES.find((s) => !state.completed.includes(s.id));
+        document.getElementById('professor-note').innerHTML = nextStage
+          ? `Prossima busta: <strong>Busta ${nextStage.id}</strong> (${nextStage.dateLabel}) — <strong>${getStagePlace(nextStage)}</strong>.`
+          : 'Tutte le 15 buste del villaggio sono state completate! Ottimo lavoro, Classe 4ª F!';
+
+        const navList = document.getElementById('stages-nav-list');
+        navList.innerHTML = '';
+        STAGES.forEach((st) => {
+          const done = state.completed.includes(st.id);
+          const accessible = isStageAccessible(st.id);
+          const placeName = getStagePlace(st);
+
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `stage-row-btn ${done ? 'is-done' : ''}`;
+          b.disabled = !accessible;
+          b.innerHTML = `
+            <span>
+              <strong style="display:block;font-size:0.86rem;">Busta ${st.id} • ${st.shortTag}</strong>
+              <span style="font-size:0.78rem;color:#cbd5e1;">${placeName}</span>
+            </span>
+            <span style="font-size:0.82rem;font-weight:800;">${done ? '✓ Svelato' : accessible ? '✉️ Apri' : '🔒'}</span>
+          `;
+          b.addEventListener('click', () => openStageModal(st.id));
+          navList.appendChild(b);
+        });
+
+        const grid = document.getElementById('mystery-collection-grid');
+        grid.innerHTML = '';
+        STAGES.forEach((st) => {
+          const unlockedItem = state.completed.includes(st.id);
+          const slot = document.createElement('div');
+          slot.className = `mystery-slot ${unlockedItem ? 'is-revealed' : ''}`;
+          if (unlockedItem) {
+            slot.title = `Tappa ${st.id}: ${st.reward}`;
+            slot.innerHTML = `<span style="font-size:1.15rem;">🎁</span><span style="line-height:1.15;margin-top:2px;">${st.reward}</span>`;
+          } else {
+            slot.title = `Busta ${st.id} (${st.shortTag}) — oggetto da scoprire`;
+            slot.innerHTML = `<span class="mystery-q">?</span><span style="font-size:0.65rem;margin-top:2px;">${st.shortTag}</span>`;
+          }
+          grid.appendChild(slot);
+        });
+      }
+
+      function openStageModal(stageId) {
+        const st = STAGES.find((s) => s.id === stageId);
+        if (!st) return;
+        state.activeStageId = st.id;
+        saveState();
+
+        const placeName = getStagePlace(st);
+        document.getElementById('riddle-modal-meta').textContent = `${st.week} • ${st.dateLabel} • ${placeName}`;
+        document.getElementById('riddle-modal-title').textContent = `Busta ${st.id} — ${placeName}`;
+
+        const completed = state.completed.includes(st.id);
+        const banner = document.getElementById('reward-unlock-banner');
+        banner.classList.toggle('is-unlocked', completed);
+        document.getElementById('reward-banner-name').textContent = st.reward;
+
+        [0, 1].forEach((idx) => {
+          const qNum = idx + 1;
+          const qData = st.questions[idx];
+          const key = `${st.id}_${qNum}`;
+          document.getElementById(`riddle-${qNum}-prompt`).textContent = `${qData.label}: ${qData.prompt}`;
+
+          const inp = document.getElementById(`riddle-${qNum}-input`);
+          inp.value = state.answers[key] || '';
+
+          const fb = document.getElementById(`riddle-${qNum}-feedback`);
+          fb.className = 'feedback-box';
+          fb.textContent = '';
+
+          if (state.solved[key]) {
+            fb.classList.add('ok');
+            fb.textContent = `✓ Corretto! Soluzione: ${qData.solution}`;
+          }
+        });
+
+        document.getElementById('riddle-modal').classList.add('is-open');
+      }
+
+      function checkQuestion(qNum) {
+        const st = STAGES.find((s) => s.id === state.activeStageId);
+        if (!st) return;
+        const qData = st.questions[qNum - 1];
+        const key = `${st.id}_${qNum}`;
+        const inp = document.getElementById(`riddle-${qNum}-input`);
+        const fb = document.getElementById(`riddle-${qNum}-feedback`);
+        const raw = inp.value.trim();
+        state.answers[key] = raw;
+
+        const normUser = normalizeText(raw);
+        const matched = qData.accepted.some((acc) => {
+          const normAcc = normalizeText(acc);
+          return normUser === normAcc || (normAcc.length >= 4 && normUser.includes(normAcc));
+        });
+
+        fb.className = 'feedback-box';
+        if (matched) {
+          state.solved[key] = true;
+          fb.classList.add('ok');
+          fb.textContent = `✓ Ottimo! Soluzione: ${qData.solution}`;
+          showToast(`Risposta ${qNum} corretta!`);
+        } else {
+          fb.classList.add('err');
+          fb.textContent = 'Risposta non ancora confermata. Controlla il testo e riprova!';
+          showToast(`Controlla la Risposta ${qNum}.`);
+        }
+
+        if (state.solved[`${st.id}_1`] && state.solved[`${st.id}_2`]) {
+          completeStage(st.id, false);
+        }
+
+        saveState();
+        renderMapPlacesAndEnvelopes();
+        renderSidebarAndMysteryCollection();
+      }
+
+      function completeStage(stageId, silentToast = true) {
+        const st = STAGES.find((s) => s.id === stageId);
+        if (!st) return;
+        if (!state.completed.includes(stageId)) {
+          state.completed.push(stageId);
+        }
+        const nextId = stageId + 1;
+        if (nextId <= STAGES.length && !state.unlocked.includes(nextId)) {
+          state.unlocked.push(nextId);
+        }
+        state.solved[`${stageId}_1`] = true;
+        state.solved[`${stageId}_2`] = true;
+        saveState();
+
+        if (state.activeStageId === stageId) {
+          document.getElementById('reward-unlock-banner').classList.add('is-unlocked');
+          document.getElementById('reward-banner-name').textContent = st.reward;
+        }
+
+        if (!silentToast) {
+          showToast(`Tappa ${stageId} completata! Sbloccato: ${st.reward}`);
+        }
+      }
+
+      function renderTeacherModal() {
+        const notice = document.getElementById('teacher-image-notice');
+        if (state.bgImageMissing) {
+          notice.innerHTML = '⚠️ <strong>sfondo-villaggio.jpeg non trovato</strong> accanto a <code>index.html</code>: è attiva la grafica di riserva. Verifica che <code>sfondo-villaggio.jpeg</code> sia nella stessa cartella di <code>index.html</code> su GitHub.';
+        } else {
+          notice.innerHTML = '✓ Immagine <code>sfondo-villaggio.jpeg</code> collegata. Puoi riassegnare in modo casuale le tappe 2–14 (lasciando la 1 e la 15 sul Laboratorio del Professore) o regolare le coordinate % degli 8 luoghi.';
+        }
+
+        const coordsBox = document.getElementById('teacher-coords-editor');
+        coordsBox.innerHTML = '';
+        Object.keys(state.landmarks).forEach((placeName) => {
+          const pt = state.landmarks[placeName];
+          const card = document.createElement('div');
+          card.style.cssText = 'background:rgba(9,15,38,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:10px;padding:8px 10px;font-size:0.78rem;display:flex;flex-direction:column;gap:6px;';
+          card.innerHTML = `
+            <strong style="color:#fde68a;">${placeName}</strong>
+            <div style="display:flex;gap:8px;">
+              <label style="flex:1;">X % <input type="number" min="5" max="95" step="0.5" value="${pt.x}" data-coord-x="${placeName}" style="width:100%;margin-top:2px;background:#040a1a;border:1px solid #475569;border-radius:6px;padding:3px 6px;" /></label>
+              <label style="flex:1;">Y % <input type="number" min="8" max="92" step="0.5" value="${pt.y}" data-coord-y="${placeName}" style="width:100%;margin-top:2px;background:#040a1a;border:1px solid #475569;border-radius:6px;padding:3px 6px;" /></label>
+            </div>
+          `;
+          card.querySelector(`[data-coord-x="${placeName}"]`).addEventListener('input', (e) => {
+            state.landmarks[placeName].x = Number(e.target.value) || 50;
+            saveState();
+            renderMapPlacesAndEnvelopes();
+          });
+          card.querySelector(`[data-coord-y="${placeName}"]`).addEventListener('input', (e) => {
+            state.landmarks[placeName].y = Number(e.target.value) || 50;
+            saveState();
+            renderMapPlacesAndEnvelopes();
+          });
+          coordsBox.appendChild(card);
+        });
+
+        const wrap = document.getElementById('teacher-solutions-container');
+        wrap.innerHTML = '';
+
+        STAGES.forEach((st) => {
+          const done = state.completed.includes(st.id);
+          const placeName = getStagePlace(st);
+          const row = document.createElement('div');
+          row.style.cssText = 'background:rgba(15,23,42,0.75);border:1px solid rgba(165,180,252,0.3);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;';
+
+          row.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong style="color:#fbbf24;">Busta ${st.id} • ${st.dateLabel} • ${placeName}</strong>
+                <div style="font-size:0.85rem;color:#a7f3d0;font-weight:700;">Oggetto: ${st.reward} ${done ? '(Sbloccato)' : ''}</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" data-unlock="${st.id}" class="btn-lim btn-slate" style="min-height:38px;padding:6px 12px;font-size:0.8rem;">Sblocca</button>
+                <button type="button" data-complete="${st.id}" class="btn-lim btn-emerald" style="min-height:38px;padding:6px 12px;font-size:0.8rem;">Segna Completa</button>
+              </div>
+            </div>
+            <div style="font-size:0.84rem;color:#e2e8f0;">
+              <div><strong>${st.questions[0].label}:</strong> ${st.questions[0].solution}</div>
+              <div style="margin-top:4px;"><strong>${st.questions[1].label}:</strong> ${st.questions[1].solution}</div>
+            </div>
+          `;
+
+          row.querySelector(`[data-unlock="${st.id}"]`).addEventListener('click', () => {
+            if (!state.unlocked.includes(st.id)) state.unlocked.push(st.id);
+            saveState();
+            renderMapPlacesAndEnvelopes();
+            renderSidebarAndMysteryCollection();
+            showToast(`Busta ${st.id} sbloccata.`);
+          });
+
+          row.querySelector(`[data-complete="${st.id}"]`).addEventListener('click', () => {
+            completeStage(st.id, false);
+            renderMapPlacesAndEnvelopes();
+            renderSidebarAndMysteryCollection();
+            renderTeacherModal();
+          });
+
+          wrap.appendChild(row);
+        });
+      }
+
+      function renderPrintSheet() {
+        const grid = document.getElementById('print-boxes-grid');
+        grid.innerHTML = '';
+
+        STAGES.forEach((st) => {
+          const box = document.createElement('div');
+          box.className = 'print-box';
+
+          const header = document.createElement('div');
+          header.className = 'print-box-title';
+          header.textContent = `Busta ${st.id} — ${st.dateLabel} (${getStagePlace(st)})`;
+          box.appendChild(header);
+
+          st.questions.forEach((q) => {
+            const qWrap = document.createElement('div');
+            qWrap.className = 'print-q-item';
+
+            const qText = document.createElement('div');
+            qText.textContent = `${q.label}: ${q.prompt}`;
+
+            const lines = document.createElement('div');
+            lines.className = 'writing-lines';
+            lines.innerHTML = '<div class="write-line"></div><div class="write-line"></div>';
+
+            qWrap.appendChild(qText);
+            qWrap.appendChild(lines);
+            box.appendChild(qWrap);
+          });
+
+          grid.appendChild(box);
+        });
+      }
+
+      function bindEvents() {
+        const bgImg = document.getElementById('village-bg-image');
+        const fallbackSvg = document.getElementById('village-fallback-svg');
+
+        const handleBgError = () => {
+          state.bgImageMissing = true;
+          bgImg.classList.add('is-missing');
+          fallbackSvg.classList.add('is-visible');
+        };
+
+        const handleBgLoad = () => {
+          state.bgImageMissing = false;
+          bgImg.classList.remove('is-missing');
+          fallbackSvg.classList.remove('is-visible');
+        };
+
+        bgImg.addEventListener('error', handleBgError);
+        bgImg.addEventListener('load', handleBgLoad);
+        if (bgImg.complete && bgImg.naturalWidth === 0) {
+          handleBgError();
+        }
+
+        document.getElementById('btn-open-print').addEventListener('click', () => {
+          renderPrintSheet();
+          document.getElementById('print-modal').classList.add('is-open');
+        });
+        document.getElementById('btn-close-print-modal').addEventListener('click', () => {
+          document.getElementById('print-modal').classList.remove('is-open');
+        });
+        document.getElementById('btn-print-now').addEventListener('click', () => {
+          window.print();
+        });
+
+        document.getElementById('btn-open-teacher').addEventListener('click', () => {
+          renderTeacherModal();
+          document.getElementById('teacher-modal').classList.add('is-open');
+        });
+        document.getElementById('btn-close-teacher-modal').addEventListener('click', () => {
+          document.getElementById('teacher-modal').classList.remove('is-open');
+        });
+
+        document.getElementById('teacher-randomize-places').addEventListener('click', () => {
+          randomizeMiddleStages();
+          saveState();
+          renderMapPlacesAndEnvelopes();
+          renderSidebarAndMysteryCollection();
+          renderPrintSheet();
+          renderTeacherModal();
+          showToast('Tappe 2–14 riassegnate sugli 8 luoghi (1 e 15 su Laboratorio).');
+        });
+
+        document.getElementById('teacher-reset-coords').addEventListener('click', () => {
+          state.landmarks = cloneDefaultLandmarks();
+          state.stagePlaces = getDefaultStagePlaces();
+          saveState();
+          renderMapPlacesAndEnvelopes();
+          renderSidebarAndMysteryCollection();
+          renderPrintSheet();
+          renderTeacherModal();
+          showToast('Coordinate e assegnazioni originali ripristinate.');
+        });
+
+        document.getElementById('teacher-unlock-all').addEventListener('click', () => {
+          state.unlocked = STAGES.map((s) => s.id);
+          saveState();
+          renderMapPlacesAndEnvelopes();
+          renderSidebarAndMysteryCollection();
+          showToast('Tutte le 15 buste sono state sbloccate.');
+        });
+
+        document.getElementById('teacher-complete-all').addEventListener('click', () => {
+          state.unlocked = STAGES.map((s) => s.id);
+          state.completed = STAGES.map((s) => s.id);
+          STAGES.forEach((s) => {
+            state.solved[`${s.id}_1`] = true;
+            state.solved[`${s.id}_2`] = true;
+          });
+          saveState();
+          renderMapPlacesAndEnvelopes();
+          renderSidebarAndMysteryCollection();
+          renderTeacherModal();
+          showToast('Tutte le 15 tappe sono state completate.');
+        });
+
+        document.getElementById('btn-toggle-snow').addEventListener('click', () => {
+          state.snowPaused = !state.snowPaused;
+          document.body.classList.toggle('snow-paused', state.snowPaused);
+          document.getElementById('snow-btn-text').textContent = state.snowPaused ? 'Avvia Neve' : 'Pausa Neve';
+          saveState();
+        });
+
+        document.getElementById('btn-zoom-map').addEventListener('click', () => {
+          state.zoomed = !state.zoomed;
+          const layer = document.getElementById('map-zoom-layer');
+          layer.style.transform = state.zoomed ? 'scale(1.22)' : 'scale(1)';
+          document.getElementById('zoom-btn-text').textContent = state.zoomed ? 'Vista Normale' : 'Zoom Mappa';
+          saveState();
+        });
+
+        document.getElementById('btn-reset-progress').addEventListener('click', () => {
+          const keepMissing = state.bgImageMissing;
+          state = defaultState();
+          state.bgImageMissing = keepMissing;
+          saveState();
+          document.getElementById('map-zoom-layer').style.transform = 'scale(1)';
+          document.body.classList.remove('snow-paused');
+          document.getElementById('snow-btn-text').textContent = 'Pausa Neve';
+          document.getElementById('zoom-btn-text').textContent = 'Zoom Mappa';
+          renderMapPlacesAndEnvelopes();
+          renderSidebarAndMysteryCollection();
+          renderPrintSheet();
+          showToast('Progresso azzerato.');
+        });
+
+        document.getElementById('btn-close-riddle-modal').addEventListener('click', () => {
+          document.getElementById('riddle-modal').classList.remove('is-open');
+        });
+        document.getElementById('btn-done-stage').addEventListener('click', () => {
+          document.getElementById('riddle-modal').classList.remove('is-open');
+        });
+
+        document.getElementById('btn-prev-stage').addEventListener('click', () => {
+          const prev = Math.max(1, state.activeStageId - 1);
+          if (isStageAccessible(prev)) openStageModal(prev);
+          else showToast('La tappa precedente non è ancora accessibile.');
+        });
+
+        document.getElementById('btn-next-stage').addEventListener('click', () => {
+          const next = Math.min(STAGES.length, state.activeStageId + 1);
+          if (isStageAccessible(next)) openStageModal(next);
+          else showToast('Completa prima la tappa corrente.');
+        });
+
+        document.getElementById('btn-check-1').addEventListener('click', () => checkQuestion(1));
+        document.getElementById('btn-check-2').addEventListener('click', () => checkQuestion(2));
+      }
+
+      // Costruisce i fiocchi di neve animati sullo sfondo
+      function buildSnowflakes() {
+        const container = document.getElementById('snow-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const count = window.innerWidth < 640 ? 28 : 48;
+        const chars = ['❄', '❅', '•'];
+
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement('span');
+          flake.className = 'snowflake';
+          flake.textContent = chars[i % chars.length];
+          flake.style.left = `${(i * 7.3 + (i % 5) * 3.1) % 100}%`;
+          flake.style.fontSize = `${10 + (i % 4) * 5}px`;
+          flake.style.opacity = `${0.45 + (i % 5) * 0.12}`;
+          const duration = 8 + (i % 7) * 2.1;
+          flake.style.animationDuration = `${duration}s`;
+          flake.style.animationDelay = `${-((i * 1.37) % duration)}s`;
+          container.appendChild(flake);
+        }
+      }
+
+      // Verifica se una tappa può essere aperta (sbloccata o precedente completata)
+      function isStageAccessible(stageId) {
+        if (stageId === 1) return true;
+        if (Array.isArray(state.unlocked) && state.unlocked.includes(stageId)) return true;
+        if (Array.isArray(state.completed) && state.completed.includes(stageId - 1)) return true;
+        return false;
+      }
+
+      // Normalizza il testo per il confronto delle risposte
+      function normalizeText(value) {
+        return String(value || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[«»"“”'’.,!?;:()\-–—]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      // Mostra un messaggio di notifica temporaneo non bloccante
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast-banner');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        buildSnowflakes();
+        if (state.snowPaused) {
+          document.body.classList.add('snow-paused');
+          document.getElementById('snow-btn-text').textContent = 'Avvia Neve';
+        }
+        if (state.zoomed) {
+          document.getElementById('map-zoom-layer').style.transform = 'scale(1.22)';
+          document.getElementById('zoom-btn-text').textContent = 'Vista Normale';
+        }
+        bindEvents();
+        renderMapPlacesAndEnvelopes();
+        renderSidebarAndMysteryCollection();
+        renderPrintSheet();
+      });
+    })();
+  </script>
+</body>
+</html>
